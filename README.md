@@ -1,7 +1,7 @@
 # Fast Lang web
 
 Next.js (App Router, TypeScript), Tailwind CSS, shadcn/ui and TanStack Query. So far it covers signing
-in: email and password, Google, and password reset.
+in (email and password, Google, password reset) and a chat with the IELTS tutor.
 
 ## Run
 
@@ -13,8 +13,8 @@ pnpm dev
 ```
 
 Open http://localhost:3000. Use that exact address, because the API only accepts requests from its
-`FRONTEND_URL`. The API address is `NEXT_PUBLIC_API_URL`, set in `.env.development` for local work and
-required for `pnpm build`.
+`FRONTEND_URL`. The API address is `NEXT_PUBLIC_API_URL`, set in `.env` (copy
+`.env.example`) and required for `pnpm build`.
 
 ## Check
 
@@ -40,3 +40,12 @@ pnpm api:types
 - Pages in `src/app/(app)/` need a signed-in user. `useSession()` returns that user.
 - Do not rename `/login`, `/reset-password` or `/auth/callback`: the API redirects or links to them.
 - Text for each API error code is in `src/features/auth/messages.ts`.
+
+## How the chat works
+
+- The code is in `src/features/chat/`. `ChatWidget` sits in the root layout, so it is on every page.
+- An answer arrives as server-sent events over `POST`. `use-reply.ts` sends the question and adds the
+  messages to the TanStack Query cache as they come.
+- Stopping an answer closes the connection, and that makes the API stop the model. Closing the chat
+  does not: the panel is only hidden, and the answer keeps arriving.
+- Text for each chat error code is in `src/features/chat/messages.ts`.
